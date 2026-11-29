@@ -19,7 +19,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
-		"lefthook": "2.2.3"
+		"lefthook": "2.2.4"
 	},
 	"publishConfig": {
 		"access": "public"
