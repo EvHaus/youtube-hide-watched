@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube: Hide Watched Videos
 // @namespace    https://www.haus.gg/
-// @version      6.20
+// @version      6.21
 // @license      MIT
 // @description  Hides watched videos (and shorts) from your YouTube subscriptions page.
 // @author       Ev Haus
@@ -132,8 +132,6 @@ const REGEX_USER = /.*\/@.*/u;
 .YT-HWV-SHORTS-HIDDEN { display: none !important }
 
 .YT-HWV-SHORTS-DIMMED { opacity: 0.3 }
-
-.YT-HWV-HIDDEN-ROW-PARENT { padding-bottom: 10px }
 
 .YT-HWV-BUTTONS {
 	background: transparent;
@@ -360,32 +358,7 @@ const REGEX_USER = /.*\/@.*/u;
 				let watchedItem;
 				let dimmedItem;
 
-				// "Subscription" section needs us to hide the "#contents",
-				// but in the "Trending" section, that class will hide everything.
-				// So there, we need to hide the "ytd-video-renderer"
 				switch (section) {
-					case 'subscriptions': {
-						// For rows, hide the row and the header too. We can't hide
-						// their entire parent because then we'll get the infinite
-						// page loader to load forever.
-						watchedItem =
-							// Grid item
-							item.closest('.ytd-grid-renderer') ||
-							item.closest('.ytd-item-section-renderer') ||
-							item.closest('.ytd-rich-grid-row') ||
-							item.closest('.ytd-rich-grid-renderer') ||
-							// List item
-							item.closest('#grid-container');
-
-						// If we're hiding the .ytd-item-section-renderer element, we need to give it
-						// some extra spacing otherwise we'll get stuck in infinite page loading
-						if (watchedItem?.classList.contains('ytd-item-section-renderer')) {
-							watchedItem
-								.closest('ytd-item-section-renderer')
-								.classList.add('YT-HWV-HIDDEN-ROW-PARENT');
-						}
-						break;
-					}
 					case 'playlist': {
 						watchedItem =
 							item.closest('ytd-playlist-video-renderer') ||
@@ -419,7 +392,12 @@ const REGEX_USER = /.*\/@.*/u;
 						break;
 					}
 					default: {
-						// For home page and other areas
+						// Subscriptions, home, and other feeds. Target one video
+						// card. Subscriptions previously walked up to shared
+						// row, section, and grid wrappers; on the current rich
+						// grid that hid every video (#486). List items are
+						// ytd-video-renderer; older grids are
+						// ytd-grid-video-renderer.
 						watchedItem =
 							item.closest('ytd-rich-item-renderer') ||
 							item.closest('ytd-video-renderer') ||
