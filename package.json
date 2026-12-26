@@ -18,7 +18,7 @@
 		"test": "bun lint"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"lefthook": "2.3.3"
 	},
 	"publishConfig": {
